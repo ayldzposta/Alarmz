@@ -27,7 +27,7 @@
 
 ## Kurulum ve Kullanım
 
-1. `code-guncel_2.html` dosyasını bilgisayarınıza kaydedin.
+1. `code-guncel.html` dosyasını bilgisayarınıza kaydedin.
 2. Dosyaya çift tıklayarak modern bir web tarayıcısında (Chrome, Edge, Firefox, Safari) açın.
 3. Kurulum veya sunucu gerektirmez; doğrudan kullanmaya başlayabilirsiniz.
 
