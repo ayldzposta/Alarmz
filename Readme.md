@@ -52,6 +52,6 @@ Uygulama iki farklı tarayıcı depolama alanı kullanır:
 
 ```text
 .
-├── code-guncel_2.html   # Tüm arayüz (HTML/CSS) ve mantık (JS/Web Audio API)
+├── code-guncel.html   # Tüm arayüz (HTML/CSS) ve mantık (JS/Web Audio API)
 └── README.md            # Proje dokümantasyonu
 ```
