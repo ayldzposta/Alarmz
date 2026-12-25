@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alarmz Offline</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #1b1f26;
+      --surface-2: #242a34;
+      --border: #2f3644;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .clock-card {
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 16px;
+      margin-bottom: 22px;
+    }
+
+    .current-time {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.8rem, 9vw, 5rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+
+    .current-date {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.98rem;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .series-btn {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-radius: 10px;
+    }
+
+    .series-btn:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Hızlı otomatik süre butonları */
+    .quick-timers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .quick-btn {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.08));
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--text);
+      padding: 14px 10px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-btn:hover {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.14));
+      border-color: var(--accent);
+    }
+
+    .quick-btn span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Manuel alarm ayarlayıcı */
+    .alarm-setter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      flex-wrap: wrap;
+    }
+
+    .picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .picker-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .picker-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 2.2rem;
+      font-weight: 800;
+      min-width: 64px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .picker-btn {
+      width: 100%;
+      padding: 4px 0;
+      font-size: 1rem;
+    }
+
+    .colon {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 14px;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .danger-btn {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    /* Ayarlar satırı */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+    }
+
+    .volume-wrap input[type="range"] {
+      padding: 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--accent);
+    }
+
+    /* Aktif alarm kartı */
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.active {
+      display: flex;
+    }
+
+    .status-banner.ringing {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      animation: pulse 0.9s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.015); }
+    }
+
+    .status-info strong {
+      display: block;
+      font-size: 1.05rem;
+    }
+
+    .status-info span {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Eklenen alarmlar listesi */
+    .alarm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .alarm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .alarm-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alarm-time-badge {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .alarm-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Genel Ayarlar Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .session-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .setting-group {
+      margin-bottom: 18px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .setting-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .quick-timers {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="light">
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Alarmz Offline</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="settingsBtn">Ayarlar</button>
+        <button class="icon-btn" id="formatBtn">24s</button>
+        <button class="icon-btn" id="themeBtn">Tema</button>
+        <button class="icon-btn" id="fsBtn">Tam Ekran</button>
+      </div>
+    </div>
+
+    <div class="clock-card">
+      <div class="current-time" id="currentTime">00:00:00</div>
+      <div class="current-date" id="currentDate">...</div>
+    </div>
+
+    <!-- Hızlı Otomatik Alarmlar -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title" id="quickSectionTitle">Hızlı Otomatik Alarm Ekle (5 sn sonra otomatik susar)</div>
+        <button type="button" class="series-btn" id="seriesAlarmBtn">Seri Kur (2, 5, 8, 12, 15, 20 dk)</button>
+      </div>
+      <div class="quick-timers">
+        <button class="quick-btn" data-minutes="2">+2 dk<span>2 dakika</span></button>
+        <button class="quick-btn" data-minutes="5">+5 dk<span>5 dakika</span></button>
+        <button class="quick-btn" data-minutes="8">+8 dk<span>8 dakika</span></button>
+        <button class="quick-btn" data-minutes="12">+12 dk<span>12 dakika</span></button>
+        <button class="quick-btn" data-minutes="15">+15 dk<span>15 dakika</span></button>
+        <button class="quick-btn" data-minutes="18">+18 dk<span>18 dakika</span></button>
+        <button class="quick-btn" data-minutes="20">+20 dk<span>20 dakika</span></button>
+        <button class="quick-btn" data-minutes="25">+25 dk<span>25 dakika</span></button>
+        <button class="quick-btn" data-minutes="30">+30 dk<span>30 dakika</span></button>
+        <button class="quick-btn" data-minutes="35">+35 dk<span>35 dakika</span></button>
+        <button class="quick-btn" data-minutes="40">+40 dk<span>40 dakika</span></button>
+        <button class="quick-btn" data-minutes="45">+45 dk<span>45 dakika</span></button>
+        <button class="quick-btn" data-minutes="60">+60 dk<span>1 saat</span></button>
+        <button class="quick-btn" data-minutes="65">+65 dk<span>65 dakika</span></button>
+        <button class="quick-btn" data-minutes="70">+70 dk<span>70 dakika</span></button>
+        <button class="quick-btn" data-minutes="75">+75 dk<span>75 dakika</span></button>
+      </div>
+    </div>
+
+    <!-- Manuel Alarm Ayarla -->
+    <div class="section">
+      <div class="section-title">Manuel Alarm Ayarla</div>
+      <div class="alarm-setter">
+        <div class="picker">
+          <div class="picker-col">
+            <button class="picker-btn" id="hourUp">▲</button>
+            <div class="picker-val" id="hourVal">07</div>
+            <button class="picker-btn" id="hourDown">▼</button>
+          </div>
+          <div class="colon">:</div>
+          <div class="picker-col">
+            <button class="picker-btn" id="minUp">▲</button>
+            <div class="picker-val" id="minVal">00</div>
+            <button class="picker-btn" id="minDown">▼</button>
+          </div>
+        </div>
+        <button class="primary-btn" id="addManualAlarmBtn">Alarm Ekle</button>
+      </div>
+    </div>
+
+    <!-- Ses Ayarları -->
+    <div class="section">
+      <div class="section-title">Alarm Sesi</div>
+      <div class="controls-row">
+        <select id="soundSelect">
+          <option value="beep">Klasik Bip</option>
+          <option value="rooster">Horoz (Rooster)</option>
+          <option value="chime">Yumuşak Zil</option>
+          <option value="electronic">Elektronik Alarm</option>
+          <option value="klaxon">Siren / Klaxon</option>
+        </select>
+        <div class="volume-wrap">
+          <span>Ses</span>
+          <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.25" />
+        </div>
+        <button id="testSoundBtn">Test Et</button>
+      </div>
+    </div>
+
+    <!-- Çalan / Yaklaşan Alarm Durumu -->
+    <div class="status-banner" id="statusBanner">
+      <div class="status-info">
+        <strong id="statusTitle">Alarm Kuruldu</strong>
+        <span id="statusCountdown">Kalan süre hesaplanıyor...</span>
+      </div>
+      <div class="status-actions" id="statusActions"></div>
+    </div>
+
+    <!-- Aktif Alarm Listesi -->
+    <div class="section" style="margin-top: 18px; margin-bottom: 0;">
+      <div class="section-title">Aktif Alarmlar</div>
+      <div class="alarm-list" id="alarmList"></div>
+    </div>
+  </div>
+
+  <!-- Genel Ayarlar Menüsü (Oturum Bazlı) -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Genel Ayarlar</h2>
+        <span class="session-badge">Bu Oturumda Geçerli</span>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Alarm Süresi (Otomatik Susma)</label>
+        <div class="segmented" id="durationOptions">
+          <button type="button" class="seg-btn active" data-duration="5000">5 saniye</button>
+          <button type="button" class="seg-btn" data-duration="10000">10 saniye</button>
+          <button type="button" class="seg-btn" data-duration="60000">1 dakika</button>
+        </div>
+        <div class="setting-desc">Çalan bir alarmın durdurulmazsa ne kadar süre sonra otomatik susacağını belirler.</div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="modalSoundSelect">Varsayılan Alarm Sesi</label>
+        <select id="modalSoundSelect">
+          <option value="beep">Klasik Bip</option>
+          <option value="rooster">Horoz (Rooster)</option>
+          <option value="chime">Yumuşak Zil</option>
+          <option value="electronic">Elektronik Alarm</option>
+          <option value="klaxon">Siren / Klaxon</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="modalVolumeRange">Ses Seviyesi (<span id="modalVolumeVal">25%</span>)</label>
+        <input type="range" id="modalVolumeRange" min="0" max="1" step="0.05" value="0.25" />
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Görünüm ve Saat Formatı</label>
+        <div class="topbar-actions">
+          <button type="button" id="modalFormatBtn">24 Saat Formatı</button>
+          <button type="button" id="modalThemeBtn">Koyu Temaya Geç</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="resetSessionBtn">Oturum Varsayılanı</button>
+        <button type="button" class="primary-btn" id="closeSettingsBtn" style="padding: 9px 18px; font-size: 0.95rem;">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'Alarmz_offline_v3';
+      const SESSION_KEY = 'Alarmz_session_settings_v2';
+      const SERIES_MINUTES = [2, 5, 8, 12, 15, 20];
+
+      const DEFAULT_SESSION_SETTINGS = {
+        alarmDurationMs: 5000, // 5000 (5 sn), 10000 (10 sn), 60000 (1 dk)
+        sound: 'beep',
+        volume: 0.25,
+        is24h: true,
+        light: true
+      };
+
+      let state = {
+        manualHour: 7,
+        manualMin: 0,
+        alarms: [] // { id, targetMs, label }
+      };
+
+      let sessionSettings = { ...DEFAULT_SESSION_SETTINGS };
+
+      let audioCtx = null;
+      let ringingInterval = null;
+      let autoSilenceTimeout = null;
+      let ringingAlarm = null;
+      let ringingEndsAt = 0;
+
+      // DOM
+      const currentTimeEl = document.getElementById('currentTime');
+      const currentDateEl = document.getElementById('currentDate');
+      const quickSectionTitleEl = document.getElementById('quickSectionTitle');
+      const seriesAlarmBtn = document.getElementById('seriesAlarmBtn');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const resetSessionBtn = document.getElementById('resetSessionBtn');
+      const formatBtn = document.getElementById('formatBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const fsBtn = document.getElementById('fsBtn');
+      const hourVal = document.getElementById('hourVal');
+      const minVal = document.getElementById('minVal');
+      const soundSelect = document.getElementById('soundSelect');
+      const volumeRange = document.getElementById('volumeRange');
+      const modalSoundSelect = document.getElementById('modalSoundSelect');
+      const modalVolumeRange = document.getElementById('modalVolumeRange');
+      const modalVolumeVal = document.getElementById('modalVolumeVal');
+      const modalFormatBtn = document.getElementById('modalFormatBtn');
+      const modalThemeBtn = document.getElementById('modalThemeBtn');
+      const testSoundBtn = document.getElementById('testSoundBtn');
+      const addManualAlarmBtn = document.getElementById('addManualAlarmBtn');
+      const statusBanner = document.getElementById('statusBanner');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusCountdown = document.getElementById('statusCountdown');
+      const statusActions = document.getElementById('statusActions');
+      const alarmListEl = document.getElementById('alarmList');
+
+      function getDurationLabel(ms) {
+        if (ms === 5000) return '5 sn';
+        if (ms === 10000) return '10 sn';
+        if (ms === 60000) return '1 dk';
+        return `${Math.round(ms / 1000)} sn`;
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved) {
+            state = { ...state, ...saved };
+            const now = Date.now();
+            state.alarms = (state.alarms || []).filter(a => a.targetMs > now - 1000);
+          }
+        } catch (e) {}
+
+        try {
+          const sess = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+          if (sess) {
+            sessionSettings = { ...DEFAULT_SESSION_SETTINGS, ...sess };
+            if (![5000, 10000, 60000].includes(sessionSettings.alarmDurationMs)) {
+              sessionSettings.alarmDurationMs = DEFAULT_SESSION_SETTINGS.alarmDurationMs;
+            }
+          }
+        } catch (e) {}
+
+        syncSettingsUI();
+        updatePickerDisplay();
+        renderAlarms();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function saveSessionSettings() {
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionSettings));
+        } catch (e) {}
+        syncSettingsUI();
+        updateStatusBanner();
+      }
+
+      function syncSettingsUI() {
+        document.body.classList.toggle('light', sessionSettings.light);
+        formatBtn.textContent = sessionSettings.is24h ? '24s' : '12s';
+        modalFormatBtn.textContent = sessionSettings.is24h ? '24 Saat Formatı' : '12 Saat Formatı';
+        modalThemeBtn.textContent = sessionSettings.light ? 'Koyu Temaya Geç' : 'Açık Temaya Geç';
+
+        soundSelect.value = sessionSettings.sound;
+        modalSoundSelect.value = sessionSettings.sound;
+
+        volumeRange.value = sessionSettings.volume;
+        modalVolumeRange.value = sessionSettings.volume;
+        modalVolumeVal.textContent = `${Math.round(sessionSettings.volume * 100)}%`;
+
+        document.querySelectorAll('#durationOptions .seg-btn').forEach(btn => {
+          const dur = Number(btn.dataset.duration);
+          btn.classList.toggle('active', dur === sessionSettings.alarmDurationMs);
+        });
+
+        quickSectionTitleEl.textContent = `Hızlı Otomatik Alarm Ekle (${getDurationLabel(sessionSettings.alarmDurationMs)} sonra otomatik susar)`;
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatTime(date, withSeconds = true) {
+        let h = date.getHours();
+        const m = pad(date.getMinutes());
+        const s = pad(date.getSeconds());
+        let suffix = '';
+        if (!sessionSettings.is24h) {
+          suffix = h >= 12 ? ' PM' : ' AM';
+          h = h % 12 || 12;
+        }
+        return `${pad(h)}:${m}${withSeconds ? ':' + s : ''}${suffix}`;
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h} sa ${pad(m)} dk ${pad(s)} sn`;
+        return `${pad(m)}:${pad(s)}`;
+      }
+
+      function updatePickerDisplay() {
+        hourVal.textContent = pad(state.manualHour);
+        minVal.textContent = pad(state.manualMin);
+      }
+
+      // Ses motoru (Web Audio API - %100 offline)
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playTone(freq, duration, type = 'sine', startOffset = 0, gainMul = 1) {
+        ensureAudio();
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        const vol = Math.max(0.01, sessionSettings.volume * 0.35 * gainMul);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      function playSelectedSound() {
+        const s = sessionSettings.sound;
+        if (s === 'beep') {
+          playTone(880, 0.14, 'square', 0);
+          playTone(880, 0.14, 'square', 0.2);
+          playTone(880, 0.14, 'square', 0.4);
+        } else if (s === 'chime') {
+          playTone(523.25, 0.6, 'sine', 0);
+          playTone(659.25, 0.6, 'sine', 0.18);
+          playTone(783.99, 0.9, 'sine', 0.36);
+        } else if (s === 'electronic') {
+          playTone(1200, 0.12, 'sawtooth', 0, 0.6);
+          playTone(900, 0.12, 'sawtooth', 0.14, 0.6);
+          playTone(1200, 0.12, 'sawtooth', 0.28, 0.6);
+          playTone(900, 0.12, 'sawtooth', 0.42, 0.6);
+        } else if (s === 'klaxon') {
+          playTone(440, 0.35, 'sawtooth', 0, 0.8);
+          playTone(580, 0.35, 'sawtooth', 0.35, 0.8);
+        } else {
+          playTone(400, 0.15, 'sawtooth', 0, 0.55);
+          playTone(620, 0.18, 'sawtooth', 0.14, 0.65);
+          playTone(880, 0.35, 'sawtooth', 0.3, 0.75);
+          playTone(660, 0.28, 'sawtooth', 0.66, 0.5);
+        }
+      }
+
+      function startRinging(alarm) {
+        if (ringingAlarm) return;
+        ringingAlarm = alarm;
+        const durationMs = sessionSettings.alarmDurationMs;
+        ringingEndsAt = Date.now() + durationMs;
+        playSelectedSound();
+        ringingInterval = setInterval(playSelectedSound, 1500);
+        clearTimeout(autoSilenceTimeout);
+        autoSilenceTimeout = setTimeout(() => {
+          stopRinging();
+        }, durationMs);
+        updateStatusBanner();
+      }
+
+      function stopRinging() {
+        clearInterval(ringingInterval);
+        clearTimeout(autoSilenceTimeout);
+        ringingInterval = null;
+        autoSilenceTimeout = null;
+        ringingAlarm = null;
+        ringingEndsAt = 0;
+        updateStatusBanner();
+        renderAlarms();
+      }
+
+      function snoozeRinging(minutes = 2.5) {
+        if (!ringingAlarm) return;
+        const ms = minutes * 60 * 1000;
+        addAlarm(Date.now() + ms, `Erteleme (+${minutes} dk)`);
+        stopRinging();
+      }
+
+      function addAlarmBatch(entries) {
+        if (!entries.length) return;
+        ensureAudio();
+        const baseId = Date.now();
+        entries.forEach((entry, idx) => {
+          state.alarms.push({
+            id: baseId + idx + Math.random(),
+            targetMs: entry.targetMs,
+            label: entry.label
+          });
+        });
+        state.alarms.sort((a, b) => a.targetMs - b.targetMs);
+        saveState();
+        renderAlarms();
+        updateStatusBanner();
+      }
+
+      function addAlarm(targetMs, label = 'Manuel Alarm') {
+        addAlarmBatch([{ targetMs, label }]);
+      }
+
+      function removeAlarm(id) {
+        state.alarms = state.alarms.filter(a => a.id !== id);
+        saveState();
+        renderAlarms();
+        updateStatusBanner();
+      }
+
+      function renderAlarms() {
+        alarmListEl.innerHTML = '';
+        if (state.alarms.length === 0) {
+          alarmListEl.innerHTML = '<div style="color:var(--muted); font-size:0.9rem;">Henüz aktif alarm yok. Yukarıdan hızlı süre seçebilir veya manuel ekleyebilirsin.</div>';
+          return;
+        }
+        const now = Date.now();
+        state.alarms.forEach(alarm => {
+          const dt = new Date(alarm.targetMs);
+          const item = document.createElement('div');
+          item.className = 'alarm-item';
+          const left = document.createElement('div');
+          left.className = 'alarm-item-left';
+          left.innerHTML = `
+            <span class="alarm-time-badge">${formatTime(dt, true)}</span>
+            <span class="alarm-label">${alarm.label} • ${formatDuration(alarm.targetMs - now)}</span>
+          `;
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'Sil';
+          delBtn.onclick = () => removeAlarm(alarm.id);
+          item.appendChild(left);
+          item.appendChild(delBtn);
+          alarmListEl.appendChild(item);
+        });
+      }
+
+      function updateStatusBanner() {
+        const now = Date.now();
+        if (ringingAlarm) {
+          const leftAutoSilence = Math.max(0, ringingEndsAt - now);
+          statusBanner.classList.add('active', 'ringing');
+          statusTitle.textContent = `⏰ Alarm Çalıyor! (${ringingAlarm.label})`;
+          statusCountdown.textContent = `Saat: ${formatTime(new Date(ringingAlarm.targetMs), true)} • Oto. susma: ${formatDuration(leftAutoSilence)}`;
+          statusActions.innerHTML = '';
+          const snoozeBtn = document.createElement('button');
+          snoozeBtn.textContent = '2.5 dk Ertele';
+          snoozeBtn.onclick = () => snoozeRinging(2.5);
+          const stopBtn = document.createElement('button');
+          stopBtn.className = 'danger-btn';
+          stopBtn.textContent = 'Durdur';
+          stopBtn.onclick = stopRinging;
+          statusActions.append(snoozeBtn, stopBtn);
+          document.title = 'ALARM! - Alarmz Offline';
+          return;
+        }
+
+        statusBanner.classList.remove('ringing');
+        if (state.alarms.length > 0) {
+          const next = state.alarms[0];
+          const remaining = next.targetMs - now;
+          statusBanner.classList.add('active');
+          statusTitle.textContent = `Sıradaki Alarm: ${formatTime(new Date(next.targetMs), true)} (${next.label})`;
+          statusCountdown.textContent = `Kalan süre: ${formatDuration(remaining)}`;
+          statusActions.innerHTML = '';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.textContent = 'İptal Et';
+          cancelBtn.onclick = () => removeAlarm(next.id);
+          statusActions.appendChild(cancelBtn);
+          document.title = `${formatDuration(remaining)} - Alarmz`;
+        } else {
+          statusBanner.classList.remove('active');
+          document.title = 'Alarmz Offline';
+        }
+      }
+
+      // Ana saat döngüsü
+      function tick() {
+        const nowDate = new Date();
+        const nowMs = nowDate.getTime();
+        currentTimeEl.textContent = formatTime(nowDate, true);
+        currentDateEl.textContent = nowDate.toLocaleDateString('tr-TR', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        if (state.alarms.length > 0 && !ringingAlarm) {
+          const next = state.alarms[0];
+          if (nowMs >= next.targetMs) {
+            state.alarms.shift();
+            saveState();
+            startRinging(next);
+          }
+        }
+
+        updateStatusBanner();
+        if (state.alarms.length > 0) renderAlarms();
+      }
+
+      // Event Listeners
+      seriesAlarmBtn.addEventListener('click', () => {
+        const now = Date.now();
+        const batch = SERIES_MINUTES.map(minutes => ({
+          targetMs: now + minutes * 60 * 1000,
+          label: `Seri ${minutes} dk`
+        }));
+        addAlarmBatch(batch);
+      });
+
+      document.querySelectorAll('.quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const minutes = Number(btn.dataset.minutes);
+          addAlarm(Date.now() + minutes * 60 * 1000, `Hızlı ${minutes} dk`);
+        });
+      });
+
+      document.getElementById('hourUp').onclick = () => {
+        state.manualHour = (state.manualHour + 1) % 24;
+        updatePickerDisplay(); saveState();
+      };
+      document.getElementById('hourDown').onclick = () => {
+        state.manualHour = (state.manualHour + 23) % 24;
+        updatePickerDisplay(); saveState();
+      };
+      document.getElementById('minUp').onclick = () => {
+        state.manualMin = (state.manualMin + 1) % 60;
+        updatePickerDisplay(); saveState();
+      };
+      document.getElementById('minDown').onclick = () => {
+        state.manualMin = (state.manualMin + 59) % 60;
+        updatePickerDisplay(); saveState();
+      };
+
+      addManualAlarmBtn.onclick = () => {
+        const target = new Date();
+        target.setHours(state.manualHour, state.manualMin, 0, 0);
+        if (target.getTime() <= Date.now()) {
+          target.setDate(target.getDate() + 1);
+        }
+        addAlarm(target.getTime(), 'Manuel Alarm');
+      };
+
+      function toggleFormat() {
+        sessionSettings.is24h = !sessionSettings.is24h;
+        saveSessionSettings();
+        tick();
+      }
+
+      function toggleTheme() {
+        sessionSettings.light = !sessionSettings.light;
+        saveSessionSettings();
+      }
+
+      formatBtn.onclick = toggleFormat;
+      modalFormatBtn.onclick = toggleFormat;
+      themeBtn.onclick = toggleTheme;
+      modalThemeBtn.onclick = toggleTheme;
+
+      fsBtn.onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      };
+
+      soundSelect.onchange = () => {
+        sessionSettings.sound = soundSelect.value;
+        saveSessionSettings();
+      };
+
+      modalSoundSelect.onchange = () => {
+        sessionSettings.sound = modalSoundSelect.value;
+        saveSessionSettings();
+      };
+
+      volumeRange.oninput = () => {
+        sessionSettings.volume = Number(volumeRange.value);
+        saveSessionSettings();
+      };
+
+      modalVolumeRange.oninput = () => {
+        sessionSettings.volume = Number(modalVolumeRange.value);
+        saveSessionSettings();
+      };
+
+      document.querySelectorAll('#durationOptions .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sessionSettings.alarmDurationMs = Number(btn.dataset.duration);
+          saveSessionSettings();
+          if (ringingAlarm) {
+            ringingEndsAt = Date.now() + sessionSettings.alarmDurationMs;
+            clearTimeout(autoSilenceTimeout);
+            autoSilenceTimeout = setTimeout(stopRinging, sessionSettings.alarmDurationMs);
+          }
+        });
+      });
+
+      settingsBtn.onclick = () => {
+        syncSettingsUI();
+        settingsModal.classList.add('open');
+      };
+
+      closeSettingsBtn.onclick = () => {
+        settingsModal.classList.remove('open');
+      };
+
+      settingsModal.onclick = (e) => {
+        if (e.target === settingsModal) {
+          settingsModal.classList.remove('open');
+        }
+      };
+
+      resetSessionBtn.onclick = () => {
+        sessionSettings = { ...DEFAULT_SESSION_SETTINGS };
+        saveSessionSettings();
+        tick();
+      };
+
+      testSoundBtn.onclick = () => playSelectedSound();
+
+      loadState();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
